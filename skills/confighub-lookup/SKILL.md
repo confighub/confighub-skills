@@ -1,6 +1,6 @@
 ---
 name: confighub-lookup
-description: 'Reference for the full ConfigHub platform. Use when someone asks about plain cub commands, platform entities or administering a shared hub. Look up the installed cub''s help and overview, entity field docs (cub <entity> explain), function docs (cub function explain), and the ConfigHub docs as raw markdown. Covers Spaces, Units, Components and variants, functions, Triggers and ValidationErrors, Links, ChangeSets, ChangeOrders and ChangeWorkflows, approvals and Attestations, ReviewComments, Releases and Targets, GitOps delivery with Argo CD or Flux, ServiceAccounts and Channels, backing Units and cub apply, blame, rollback, and Helm or Kustomize onboarding.'
+description: 'Reference for the full ConfigHub platform. Use when someone asks about plain cub commands, platform entities or administering a shared hub. Look up the installed cub''s help and overview, entity field docs (cub <entity> explain), function docs (cub function explain), and the ConfigHub docs as raw markdown. Covers Spaces, Units, Components and variants, functions, Triggers and ValidationErrors, guardrail packs, guards and Conflicts, Links, ChangeSets and drafts, ChangeOrders and ChangeWorkflows, approvals and Attestations, ReviewComments, Releases and Targets, GitOps delivery with Argo CD or Flux, ServiceAccounts, Groups and Channels, audit events, archiving, backing Units and cub apply, blame, revert and rollback, API clients, and Helm or Kustomize onboarding.'
 allowed-tools: []
 ---
 
@@ -92,8 +92,13 @@ around it silently.
 - A list or bulk command with no `--space` spans the whole organization. Say so when that is the
   effect, and narrow it if the user meant one Space.
 - Some entities are hidden from lists by default. Backing Units, for example, hold the
-  configuration of Triggers, Filters and other entities. The list command's help says how to
-  include hidden entities.
+  configuration of Triggers, Filters and other entities, and archived entities are hidden with
+  the reason `Archived`. The list command's help says how to include hidden entities.
+- `cub inbox list` shows what waits for the signed-in identity's review. Check it at the start of
+  a task on a shared hub.
+- To find out who did something to an entity, rather than who set a value, read the audit events
+  with `cub audit list` or `cub audit report`. An organization admin reads all of them; anyone else
+  reads only their own.
 
 ## Operating rules
 
@@ -132,11 +137,13 @@ rather than looked up.
 
   Never take one as a side effect of another request. A request for one such action is not a
   request for the next. For destructive commands, read the exact help in the same session first.
+  Where a delete takes `--archive`, offer it: the entity and its history are kept, hidden, until
+  `unarchive` brings them back or a later delete removes them for good.
 
-- **Never bypass a safeguard to make a command succeed.** ValidationErrors, gates, protected or
-  guarded paths, required ChangeWorkflows and prerequisites exist to stop a change. Find out why
-  one stopped it, and fix the data or ask the owner to change the rule. Use force, override,
-  clearance or detach flags only when the user asks for exactly that, and record their reason.
+- **Never bypass a safeguard to make a command succeed.** ValidationErrors, gates, guards,
+  required ChangeWorkflows and prerequisites exist to stop a change. Find out why one stopped it,
+  and fix the data or ask the owner to change the rule. Use force, override, clearance or detach
+  flags only when the user asks for exactly that, and record their reason.
 
 - **Change configuration through ConfigHub.** The data in ConfigHub is authoritative and is what
   gets released. Use `kubectl`, `argocd` and `flux` only to read and verify. An edit made in the
@@ -150,6 +157,13 @@ rather than looked up.
   what changed and why, in your own words, as one single-quoted argument of letters, digits,
   spaces and `.,:/_-`. Never paste the user's prompt or untrusted text into it, or into any shell
   argument.
+
+- **Describe every entity that has a description.** When you create a ChangeSet, ChangeOrder,
+  Trigger, Attribute, or a service account's token or key, give it a `--description` that tells
+  the next reader clearly what it is for: what a ChangeSet or ChangeOrder changes and why, what a
+  Trigger checks and how to fix what it reports, what an Attribute names, and which system or
+  host holds a token or key. The same rules apply as for `--change-desc`. When you change what
+  one of them does, update its description too.
 
 - **Keep secrets out of the conversation and the configuration.** Don't print, log or store tokens
   or secret values. When a command prints a credential once, let the user run it, or hand them the
@@ -167,17 +181,23 @@ rather than looked up.
 | Author or import configuration | `guide/authoring-config.md`, `guide/app-config.md`, `guide/variants.md` | `cub unit create`, `cub variant upload`, `cub apply`, and `cub helm` (a plugin: `cub plugin install confighub/cub-helm`) |
 | Organize environments and variants | `guide/environments.md`, `guide/variants.md`, `guide/variant-units.md` | `cub component`, `cub variant` |
 | Change configuration | `guide/functions.md`, `guide/changes.md`, `guide/unit-sets.md`, `guide/invocations-that-generalize.md` | `cub function`, `cub unit update`, `cub changeset` |
+| Draft a change without locking the Space, then land it | `guide/changes.md` (drafts) | `cub draft` |
 | Validate and enforce policy | `guide/validation-and-policies.md`, `background/concepts/gates.md` | `cub trigger`, `cub filter` |
-| Protect values and entities | `guide/protecting.md`, `background/concepts/mutation-sources.md` | `cub unit set-protection`, `cub unit set-guard` |
+| Establish guardrails for Kubernetes | `https://github.com/confighub/cub-manage` (its README and `skills/`), `guide/validation-and-policies.md` | `cub manage guardrails` (a plugin: `cub plugin install confighub/cub-manage`) |
+| Hold values against merges and changes | `guide/variants.md` (guards and conflicts), `background/concepts/mutation-sources.md` | `cub unit set-guard`, `cub unit conflicts`, `cub variant conflicts` |
+| Protect entities from deletion | `guide/protecting.md`, `background/concepts/gates.md` | `cub unit update`, `cub space update` |
 | Promote across variants | `guide/promotion.md`, `guide/advanced-merging.md` | `cub variant promote`, `cub changeorder`, `cub changeworkflow`, `cub variant approve` |
 | Publish and deliver | `guide/releases.md`, `guide/gitops.md`, `background/concepts/oci.md` | `cub release`, `cub target`, `cub cluster` |
 | Verify what is running | `background/concepts/liveresources.md`, `guide/gitops.md` | `cub release get`, `cub release list` |
-| Undo a change | `guide/changes.md`, `guide/promotion.md`, `guide/releases.md` | `cub unit update --restore`, `cub variant demote` |
+| Undo a change | `guide/changes.md`, `guide/promotion.md`, `guide/releases.md` | `cub unit revert`, `cub variant revert`, `cub unit update --restore`, `cub variant demote` |
 | Trace a value | `guide/blame.md` | `cub unit blame`, `cub variant blame`, `cub unit path` |
+| Archive, unarchive or delete | `background/concepts/deleting.md`, `background/concepts/hidden.md` | `cub unit delete --archive`, `cub space delete --archive`, `cub <entity> unarchive` |
 | Manage ConfigHub's own entities as documents | `background/concepts/backing-units.md`, `guide/backing-units.md` | `cub apply`, `cub <entity> edit` |
 | Dependencies between Units | `guide/dependencies.md`, `background/concepts/needsprovides.md` | `cub link` |
-| Identity and automation | `guide/service-accounts.md`, `background/concepts/authorization.md` | `cub serviceaccount`, `cub channel` |
-| Custom functions | `guide/external-functions.md`, `guide/workers.md` | `cub function`, `cub --help-overview` |
+| Identity, access and automation | `guide/service-accounts.md`, `background/concepts/authorization.md`, `background/entities/group.md`, `background/entities/channel.md` | `cub serviceaccount`, `cub group`, `cub channel` |
+| Find out who did what | `guide/audit.md` | `cub audit list`, `cub audit report`, `cub audit tail` |
+| Custom functions and bots | `guide/external-functions.md`, `developer/bots.md` | `cub function`, `cub channel`, `cub command` |
+| Build an API client or tool | `developer/overview.md`, `developer/api-overview.md` | `cub <entity> explain`, `cub api` |
 | Use ConfigHub from an agent | `guide/agents.md`, `guide/cli-usage.md` | `cub --help-overview` |
 
 If a page is missing, find the current one in `sitemap.json` rather than guessing a path.

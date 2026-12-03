@@ -10,9 +10,9 @@ product='(^|[^[:alnum:]_])(confighub|cub)([^[:alnum:]_]|$)'
 [[ $prompt =~ $product ]] || quiet
 full='(^|[^[:alnum:]_])(full confighub|confighub platform|plain cub)([^[:alnum:]_]|$)'
 mini='(^|[^[:alnum:]_])mini([^[:alnum:]_]|$)|/confighub:'
-command='(^|[^[:alnum:]_])cub[[:space:]]+(--[[:alnum:]-]+|apply|auth|changeset|changeorder|changeworkflow|component|context|function|helm|kustomize|link|organization|release|serviceaccount|space|target|trigger|unit|version)([^[:alnum:]_-]|$)'
+command='(^|[^[:alnum:]_])cub[[:space:]]+(--[[:alnum:]-]+|apply|attestation|attribute|audit|auth|changeset|changeorder|changeworkflow|channel|component|context|draft|filter|function|group|helm|inbox|invocation|kustomize|link|manage|organization|release|revision|serviceaccount|space|tag|target|trigger|unit|variant|version|view)([^[:alnum:]_-]|$)'
 app='(^|[^[:alnum:]_])(apps?|applications?|starters?|previews?|settings?|sandbox|daytona)([^[:alnum:]_]|$)'
-resource='(^|[^[:alnum:]_])(shared hub|service accounts?|changeorders?|changeworkflows?|units?|spaces?|targets?|releases?|api)([^[:alnum:]_]|$)'
+resource='(^|[^[:alnum:]_])(shared hub|service accounts?|changesets?|changeorders?|changeworkflows?|drafts?|triggers?|guards?|guardrails?|channels?|audit|units?|spaces?|targets?|releases?|api)([^[:alnum:]_]|$)'
 
 if [[ ! $prompt =~ $full ]]; then
   [[ $prompt =~ $mini ]] && quiet

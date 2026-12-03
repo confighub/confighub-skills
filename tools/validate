@@ -92,13 +92,16 @@ def check_cub_command(cub, where, command):
     help_run = subprocess.run([cub, *path, "--help"], capture_output=True, text=True,
                               env={**os.environ, "CONFIGHUB_AGENT": "1"})
     help_text = help_run.stdout + help_run.stderr
-    if path and path[0] == "helm" and help_run.returncode != 0:
-        print(f"{where}: skipped, the cub-helm plugin is not installed: {command}")
+    plugins = {"helm": "cub-helm", "manage": "cub-manage"}
+    if path and path[0] in plugins and help_run.returncode != 0:
+        print(f"{where}: skipped, the {plugins[path[0]]} plugin is not installed: {command}")
         return
     # An unknown subcommand prints its parent's help, whose usage line names only the parent.
     # A plugin's usage line leaves out the leading "cub".
     usage = re.search(r"^Usage:\s*\n\s*(.*)$", help_text, re.MULTILINE)
     usage_line = usage.group(1) if usage else ""
+    # A plugin installed as cub-<name> may name itself that way, as cub-manage does.
+    usage_line = re.sub(r"^cub-(?=[a-z])", "cub ", usage_line)
     if not usage_line.startswith("cub "):
         usage_line = "cub " + usage_line
     used = " ".join(["cub", *path])
@@ -140,6 +143,9 @@ for prompt, platform in [
     ("How does cub --help-overview work?", True),
     ("List service accounts on our shared ConfigHub hub", True),
     ("Find the unit in our shared ConfigHub space", True),
+    ("Revert the last change with cub variant revert", True),
+    ("Who deleted the trigger in ConfigHub? Check the audit events", True),
+    ("Land my ConfigHub draft", True),
     ("Change the heading", False),
 ]:
     hook = subprocess.run(
