@@ -12,11 +12,11 @@ The reference opens for platform commands and questions about shared resources. 
 
 It also gives the rules for changing configuration safely, which don't change between releases. Examples: preview with `--dry-run`, run one literal command per change, and never bypass a safeguard.
 
-The skill's commands and docs paths were last checked against ConfigHub **v0.8.29**.
+The skill's commands and docs paths were last checked against ConfigHub **v0.11.26**.
 
 ## Install or update
 
-To look up CLI commands, put `cub` on `PATH`. Sign in to the relevant hub when working on shared resources. For local app setup and settings history, start with the [app plugin](https://github.com/confighubai/confighub-mini-plugin#readme). `kubectl`, `argocd` and `flux` are optional, for reading what is running. Helm onboarding needs the `cub-helm` plugin: `cub plugin install confighub/cub-helm`.
+To look up CLI commands, put `cub` on `PATH`. Sign in to the relevant hub when working on shared resources. For local app setup and settings history, start with the [app plugin](https://github.com/confighubai/confighub-mini-plugin#readme). `kubectl`, `argocd` and `flux` are optional, for reading what is running. Helm onboarding needs the `cub-helm` plugin: `cub plugin install confighub/cub-helm`. Kubernetes guardrail packs come from the `cub-manage` plugin: `cub plugin install confighub/cub-manage`.
 
 Install with these two commands:
 
@@ -76,7 +76,7 @@ It checks that:
 - each `bash` block holds one command;
 - the manifests and the hook's output are valid JSON.
 
-When `cub` is on `PATH`, or `CUB` names it, it also checks that each `cub` command the skill shows exists and takes the flags it is shown with. Run it with the newest `cub` release after each ConfigHub release, and update the version above.
+When `cub` is on `PATH`, or `CUB` names it, it also checks that each `cub` command the skill shows exists and takes the flags it is shown with. Commands of the `cub-helm` and `cub-manage` plugins are skipped when the plugin is not installed. Run it with the newest `cub` release after each ConfigHub release, and update the version above.
 
 ## Earlier skills
 
