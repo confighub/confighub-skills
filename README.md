@@ -4,15 +4,15 @@ A Claude Code reference for the [full ConfigHub platform](https://docs.confighub
 
 ConfigHub changes quickly, so the plugin doesn't try to carry ConfigHub's behavior. Its one skill, `confighub-lookup`, tells the agent where to look up how the installed release behaves:
 
-- `cub`'s agent overview, `CONFIGHUB_AGENT=1 cub --help-overview`, and the help of each command it is about to run;
+- `cub`'s agent overview, `CONFIGHUB_AGENT=claude-code cub --help-overview`, and the help of each command it is about to run;
 - `cub <entity> explain` for entity fields, and `cub function explain` for functions;
 - the ConfigHub docs as raw markdown, starting at `https://docs.confighub.com/markdown/index.md`.
 
 The reference opens for platform commands and questions about shared resources. For everyday app work it stays quiet.
 
-It also gives the rules for changing configuration safely, which don't change between releases. Examples: preview with `--dry-run`, run one literal command per change, and never bypass a safeguard.
+It also gives the rules for changing configuration safely, which don't change between releases. Examples: preview with `--dry-run`, run one literal command per change, and never bypass a safeguard. It has the agent set `CONFIGHUB_AGENT=claude-code` on every `cub` command, so that ConfigHub records the changes it makes as an agent's.
 
-The skill's commands and docs paths were last checked against ConfigHub **v0.11.26**.
+The skill's commands and docs paths were last checked against ConfigHub **v0.11.28**.
 
 ## Install or update
 

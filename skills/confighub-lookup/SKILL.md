@@ -15,11 +15,11 @@ with `cub` describes the version that is installed; the docs describe the latest
 1. **Check what is installed. For a remote operation, check the intended server and context:**
 
    ```bash
-   cub version
+   CONFIGHUB_AGENT=claude-code cub version
    ```
 
    ```bash
-   cub auth status
+   CONFIGHUB_AGENT=claude-code cub auth status
    ```
 
    `cub version` prints the client version, and the server's when it can reach it. If the requested operation needs that shared hub and its login has expired, ask the user to sign in to that context. An expired hosted login still allows local app work.
@@ -28,31 +28,31 @@ with `cub` describes the version that is installed; the docs describe the latest
    options and the conventions every command shares:
 
    ```bash
-   CONFIGHUB_AGENT=1 cub --help-overview
+   CONFIGHUB_AGENT=claude-code cub --help-overview
    ```
 
 3. **Read the help of every command before you use it.** Do this every time, including for
    commands you have used before. Flags, defaults and positional arguments change between releases:
 
    ```bash
-   CONFIGHUB_AGENT=1 cub <entity> --help
+   CONFIGHUB_AGENT=claude-code cub <entity> --help
    ```
 
    ```bash
-   CONFIGHUB_AGENT=1 cub <entity> <verb> --help
+   CONFIGHUB_AGENT=claude-code cub <entity> <verb> --help
    ```
 
-   `CONFIGHUB_AGENT=1` adds the sections written for agents. Run `--help` on the exact command
-   path you are about to use. Help for the parent command does not describe a subcommand's flags.
+   With `CONFIGHUB_AGENT` set, `--help` adds the sections written for agents. Run `--help` on the
+   exact command path you are about to use. Help for the parent command does not describe a subcommand's flags.
 
 4. **Look up entity fields** when you need to read or filter on one:
 
    ```bash
-   cub <entity> explain
+   CONFIGHUB_AGENT=claude-code cub <entity> explain
    ```
 
    ```bash
-   cub <entity> explain <Field>
+   CONFIGHUB_AGENT=claude-code cub <entity> explain <Field>
    ```
 
    These describe the fields from the API's own schema. The field names are the ones `-o json`,
@@ -62,11 +62,11 @@ with `cub` describes the version that is installed; the docs describe the latest
    changed and validated:
 
    ```bash
-   cub function list --space <space> --toolchain Kubernetes/YAML
+   CONFIGHUB_AGENT=claude-code cub function list --space <space> --toolchain Kubernetes/YAML
    ```
 
    ```bash
-   cub function explain <function> --space <space>
+   CONFIGHUB_AGENT=claude-code cub function explain <function> --space <space>
    ```
 
 6. **Read the docs for concepts and workflows.** The docs are served as raw markdown:
@@ -104,6 +104,13 @@ around it silently.
 
 These rules are about how you act. They don't change with releases, so they are stated here
 rather than looked up.
+
+- **Set `CONFIGHUB_AGENT=claude-code` on every `cub` command,** as the commands above do. It adds
+  the sections written for agents to the help, and `cub` marks the User-Agent of each request as
+  an agent's, which ConfigHub records on the Revisions and audit events the command makes. That
+  is how the user tells your changes from theirs when you work under their login. Variables don't
+  carry from one command to the next, so set it on each one, unless the user has set it in your
+  settings' `env`.
 
 - **Reads are free; writes are deliberate.** Before any command that changes something:
   1. Resolve its exact scope (which Spaces, Units or entities it will touch).
@@ -177,7 +184,7 @@ rather than looked up.
 
 | Task | Docs (`https://docs.confighub.com/markdown/…`) | Commands to read help for |
 | --- | --- | --- |
-| Learn the model | `background/config-as-data.md`, `background/architecture.md`, `background/entities/*.md`, `background/concepts/component.md`, `background/concepts/variant.md` | `cub --help-overview` |
+| Learn the model | `background/config-as-data.md`, `background/architecture.md`, `background/entities/*.md`, `background/concepts/variant.md` | `cub --help-overview` |
 | Author or import configuration | `guide/authoring-config.md`, `guide/app-config.md`, `guide/variants.md` | `cub unit create`, `cub variant upload`, `cub apply`, and `cub helm` (a plugin: `cub plugin install confighub/cub-helm`) |
 | Organize environments and variants | `guide/environments.md`, `guide/variants.md`, `guide/variant-units.md` | `cub component`, `cub variant` |
 | Change configuration | `guide/functions.md`, `guide/changes.md`, `guide/unit-sets.md`, `guide/invocations-that-generalize.md` | `cub function`, `cub unit update`, `cub changeset` |
