@@ -1,7 +1,7 @@
 {
   "name": "confighub-skills",
   "description": "Reference for the full ConfigHub platform, its cub CLI and shared resources.",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "author": {
     "name": "ConfigHub"
   },
