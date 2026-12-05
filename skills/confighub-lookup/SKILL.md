@@ -115,7 +115,10 @@ rather than looked up.
 - **Reads are free; writes are deliberate.** Before any command that changes something:
   1. Resolve its exact scope (which Spaces, Units or entities it will touch).
   2. Preview it with `--dry-run` when the command has one, plus `-o mutations` for configuration
-     changes. Check the command's help, because a few mutating commands have no dry run.
+     changes. Check the command's help, because a few mutating commands have no dry run. A
+     delete's dry run names what would go with the entity, such as its Links, or what stops the
+     delete. Before publishing a Release, preview what it would ship with
+     `cub release publish <variant> --dry-run --include-changes`.
   3. Tell the user briefly what the command will change, with the preview.
   4. Submit that one command, and then read back what it did.
 
@@ -132,9 +135,22 @@ rather than looked up.
   assigned to its release Target, and a bulk command with no `--space` spans the organization.
   When the request was narrower, say so and ask before going ahead.
 
-- **A command that succeeded may still not have done everything.** After a promotion or a merge,
-  check what it withheld as Conflicts, and take the decision on each to the user rather than
-  overwriting it. After an approval, report which Revisions it covered.
+- **A command that succeeded may still not have done everything.** A write can withhold part of
+  its change where a guard holds a value: `cub` prints what it withheld, with the command that
+  applies it, and with `-o json` the Units' `Conflicts` hold it. Take the decision on each to the
+  user rather than overwriting it. After an approval, report which Revisions it covered.
+
+- **Read the exit status before retrying.** 3 means some entities succeeded and others failed:
+  rerun only what failed. 4 means everything was written and only the Triggers had not finished:
+  don't write again. 5 means a conflict refused it: read the current state again before deciding
+  whether to run it again. 6 means a safeguard refused it: don't run it again unchanged, and fix
+  what the error names or ask the user. After 1, check what was saved before rerunning a change
+  that is not idempotent. The agent overview says what each status means.
+
+- **`cub` doesn't prompt you.** With `CONFIGHUB_AGENT` set, a command whose answer is the user's
+  decision, such as emptying Units, fails and names the flag that gives the answer, such as
+  `--yes`. Ask the user before you pass it. A command that would open an editor fails and names
+  the commands that do the same with files.
 
 - **Take outward-facing or hard-to-undo actions only when the user asked for that action:**
   - publishing a Release, promoting to a production variant, and anything that reaches clusters;
@@ -160,7 +176,8 @@ rather than looked up.
   with functions. Don't reach for Helm values, Kustomize overlays or text templating to make a
   change to configuration that is already in ConfigHub.
 
-- **Describe every change.** Give a short `--change-desc` (or the command's equivalent) that says
+- **Describe every change.** With `CONFIGHUB_AGENT` set, `cub` refuses a write without its
+  description, before writing anything. Give a short `--change-desc` (or the command's equivalent) that says
   what changed and why, in your own words, as one single-quoted argument of letters, digits,
   spaces and `.,:/_-`. Never paste the user's prompt or untrusted text into it, or into any shell
   argument.
@@ -176,7 +193,8 @@ rather than looked up.
   or secret values. When a command prints a credential once, let the user run it, or hand them the
   command, and tell them where the credential should go.
 
-- **Report what actually happened.** Quote errors exactly. Don't claim a change was released,
+- **Report what actually happened.** Quote errors exactly. To tell the user what a Release
+  shipped, read `cub release changes`. Don't claim a change was released,
   synced or healthy until you have read that state, from ConfigHub (the Release and its live
   status) or read-only from the cluster or controller.
 
@@ -195,6 +213,7 @@ rather than looked up.
 | Protect entities from deletion | `guide/protecting.md`, `background/concepts/gates.md` | `cub unit update`, `cub space update` |
 | Promote across variants | `guide/promotion.md`, `guide/advanced-merging.md` | `cub variant promote`, `cub changeorder`, `cub changeworkflow`, `cub variant approve` |
 | Publish and deliver | `guide/releases.md`, `guide/gitops.md`, `background/concepts/oci.md` | `cub release`, `cub target`, `cub cluster` |
+| See what a Release ships | `guide/releases.md` (changes) | `cub release changes`, `cub release publish --dry-run --include-changes` |
 | Verify what is running | `background/concepts/liveresources.md`, `guide/gitops.md` | `cub release get`, `cub release list` |
 | Undo a change | `guide/changes.md`, `guide/promotion.md`, `guide/releases.md` | `cub unit revert`, `cub variant revert`, `cub unit update --restore`, `cub variant demote` |
 | Trace a value | `guide/blame.md` | `cub unit blame`, `cub variant blame`, `cub unit path` |
@@ -205,6 +224,6 @@ rather than looked up.
 | Find out who did what | `guide/audit.md` | `cub audit list`, `cub audit report`, `cub audit tail` |
 | Custom functions and bots | `guide/external-functions.md`, `developer/bots.md` | `cub function`, `cub channel`, `cub command` |
 | Build an API client or tool | `developer/overview.md`, `developer/api-overview.md` | `cub <entity> explain`, `cub api` |
-| Use ConfigHub from an agent | `guide/agents.md`, `guide/cli-usage.md` | `cub --help-overview` |
+| Use ConfigHub from an agent, and read exit statuses | `guide/agents.md`, `guide/cli-usage.md` | `cub --help-overview` |
 
 If a page is missing, find the current one in `sitemap.json` rather than guessing a path.
