@@ -12,7 +12,7 @@ The reference opens for platform commands and questions about shared resources. 
 
 It also gives the rules for changing configuration safely, which don't change between releases. Examples: preview with `--dry-run`, run one literal command per change, and never bypass a safeguard. It has the agent set `CONFIGHUB_AGENT=claude-code` on every `cub` command, so that ConfigHub records the changes it makes as an agent's.
 
-The skill's commands and docs paths were last checked against ConfigHub **v0.11.28**.
+The skill's commands and docs paths were last checked against ConfigHub **v0.11.31**.
 
 ## Install or update
 
