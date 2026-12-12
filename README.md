@@ -2,17 +2,11 @@
 
 A Claude Code reference for the [full ConfigHub platform](https://docs.confighub.com/) and its CLI, `cub`. For app development, install the [ConfigHub mini plugin](https://github.com/confighubai/confighub-mini-plugin#readme) on its own.
 
-ConfigHub changes quickly, so the plugin doesn't try to carry ConfigHub's behavior. Its one skill, `confighub-lookup`, tells the agent where to look up how the installed release behaves:
+ConfigHub changes quickly, so the plugin doesn't try to carry ConfigHub's behavior: `cub` does. Its one skill, `confighub-lookup`, sends the agent to `cub help agent`, `cub`'s overview for agents, which gives the rules for changing configuration safely and lists the help topics. The agent then reads the topic for its task and the help of each command it is about to run. The skill has the agent set `CONFIGHUB_AGENT=claude-code` on every `cub` command, so that ConfigHub records the changes it makes as an agent's and `cub`'s help is written for an agent. It keeps only the rules that are about how an agent works rather than about `cub`: one literal command per write, no untrusted text in arguments, and secrets kept out of the conversation.
 
-- `cub`'s agent overview, `CONFIGHUB_AGENT=claude-code cub --help-overview`, and the help of each command it is about to run;
-- `cub <entity> explain` for entity fields, and `cub function explain` for functions;
-- the ConfigHub docs as raw markdown, starting at `https://docs.confighub.com/markdown/index.md`.
+The reference opens for platform commands and questions about shared resources, and the first time a session runs `cub`. For everyday app work it stays quiet.
 
-The reference opens for platform commands and questions about shared resources. For everyday app work it stays quiet.
-
-It also gives the rules for changing configuration safely, which don't change between releases. Examples: preview with `--dry-run`, run one literal command per change, and never bypass a safeguard. It has the agent set `CONFIGHUB_AGENT=claude-code` on every `cub` command, so that ConfigHub records the changes it makes as an agent's.
-
-The skill's commands and docs paths were last checked against ConfigHub **v0.11.31**.
+`cub help agent` and the topics need `cub` v0.11.39 or later; the skill tells the agent to read `cub --help-overview` with an older one. The skill's commands were last checked against ConfigHub **v0.11.39**.
 
 ## Install or update
 
@@ -59,7 +53,7 @@ The skill grants no tool permissions (`allowed-tools: []`). The host's permissio
 
 ```text
 .claude-plugin/   plugin and marketplace manifests
-hooks/            a reminder for full ConfigHub platform questions
+hooks/            reminders for full ConfigHub platform questions and the first cub command of a session
 skills/           the confighub-lookup skill
 tools/            validation
 ```
@@ -74,7 +68,7 @@ It checks that:
 
 - each skill's frontmatter names its directory and grants no tools;
 - each `bash` block holds one command;
-- the manifests and the hook's output are valid JSON.
+- the manifests and the hooks' output are valid JSON, and the hooks speak up when they should.
 
 When `cub` is on `PATH`, or `CUB` names it, it also checks that each `cub` command the skill shows exists and takes the flags it is shown with. Commands of the `cub-helm` and `cub-manage` plugins are skipped when the plugin is not installed. Run it with the newest `cub` release after each ConfigHub release, and update the version above.
 

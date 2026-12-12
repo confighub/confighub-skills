@@ -3,7 +3,8 @@
 quiet() { printf '{}\n'; exit 0; }
 [[ -t 0 ]] && quiet
 command -v jq >/dev/null || quiet
-prompt=$(jq -er '.prompt | select(type == "string")' 2>/dev/null) || quiet
+input=$(cat)
+prompt=$(jq -er '.prompt | select(type == "string")' <<<"$input" 2>/dev/null) || quiet
 shopt -s nocasematch
 
 product='(^|[^[:alnum:]_])(confighub|cub)([^[:alnum:]_]|$)'
@@ -21,4 +22,6 @@ if [[ ! $prompt =~ $full ]]; then
     [[ $prompt =~ $resource ]] || quiet
   fi
 fi
-printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Use confighub-lookup for this platform question. Read the installed cub help before composing a command. Check sign-in only for an operation that needs the selected server."}}'
+source "$(dirname "$0")/session-marker.sh"
+mark_session
+printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Use confighub-lookup for this platform question: run CONFIGHUB_AGENT=claude-code cub help agent first, and read the installed cub help before composing a command. Check sign-in only for an operation that needs the selected server."}}'
