@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
@@ -89,6 +90,13 @@ def check_cub_command(cub, where, command):
         if not re.fullmatch(r"[a-z][a-z0-9-]*", word):
             break
         path.append(word)
+    if path[:1] == ["help"]:
+        # cub help <topic> prints the topic, and its --help is help's own.
+        topic_run = subprocess.run([cub, *path], capture_output=True, text=True,
+                                   env={**os.environ, "CONFIGHUB_AGENT": "1"})
+        if topic_run.returncode != 0:
+            problem(where, f"{' '.join(['cub', *path])} fails: {topic_run.stderr.strip()}")
+        return
     help_run = subprocess.run([cub, *path, "--help"], capture_output=True, text=True,
                               env={**os.environ, "CONFIGHUB_AGENT": "1"})
     help_text = help_run.stdout + help_run.stderr
@@ -109,6 +117,9 @@ def check_cub_command(cub, where, command):
         problem(where, f"{used} is not a cub command: {command}")
         return
     for flag in re.findall(r"(?<!\S)(--[a-z][a-z0-9-]*)", command):
+        # Every command takes these, and an agent's brief help does not list them.
+        if flag in ("--help", "--help-full"):
+            continue
         if not re.search(rf"{re.escape(flag)}[\s=]", help_text):
             problem(where, f"{used} has no flag {flag}: {command}")
 
@@ -163,6 +174,36 @@ for prompt, platform in [
             problem("hooks/skill-reminder.sh", f"missing platform lookup for {prompt!r}")
     elif output != {}:
         problem("hooks/skill-reminder.sh", f"expected silence for {prompt!r}")
+
+# The hook after a Bash command points at the skill the first time a session runs cub.
+with tempfile.TemporaryDirectory() as data:
+    def after_bash(command, session="s1", tool="Bash"):
+        run = subprocess.run(
+            [root / "hooks" / "cub-reminder.sh"],
+            input=json.dumps({"session_id": session, "tool_name": tool, "tool_input": {"command": command}}),
+            capture_output=True, text=True, check=True, env={**os.environ, "CLAUDE_PLUGIN_DATA": data},
+        )
+        try:
+            return json.loads(run.stdout).get("hookSpecificOutput", {}).get("additionalContext", "")
+        except ValueError:
+            problem("hooks/cub-reminder.sh", f"does not return valid JSON for {command!r}")
+            return ""
+    if has_jq:
+        for command in ["ls", "cub mini get", "echo cubby", "CONFIGHUB_AGENT=claude-code cub-helm list"]:
+            if after_bash(command):
+                problem("hooks/cub-reminder.sh", f"expected silence after {command!r}")
+        if after_bash("cub unit list", tool="Read"):
+            problem("hooks/cub-reminder.sh", "expected silence after a tool other than Bash")
+        if "confighub-lookup" not in after_bash("CONFIGHUB_AGENT=claude-code cub unit list --space web"):
+            problem("hooks/cub-reminder.sh", "missing the lookup the first time a session runs cub")
+        if after_bash("cub space list"):
+            problem("hooks/cub-reminder.sh", "expected silence the second time a session runs cub")
+        subprocess.run(
+            [hook_program], input=json.dumps({"prompt": "How do I use full ConfigHub?", "session_id": "s2"}),
+            capture_output=True, text=True, check=True, env={**os.environ, "CLAUDE_PLUGIN_DATA": data},
+        )
+        if after_bash("cub space list", session="s2"):
+            problem("hooks/cub-reminder.sh", "expected silence in a session a prompt already pointed at the skill")
 
 cub = os.environ.get("CUB") or shutil.which("cub")
 if cub:
